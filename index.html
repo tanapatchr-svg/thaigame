@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORD RAID — ภาษาไทยเพื่อการสื่อสาร</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&family=Kanit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- timeout flash -->
+<div class="timeout-flash" id="timeoutFlash"></div>
+
+<!-- ===== TITLE ===== -->
+<div id="titleScreen" class="screen active">
+  <div class="title-badge">Thai Language Game · ULC10467</div>
+  <div class="game-logo"><span class="w1">เกม</span><span class="w2"> ไทย</span></div>
+  <div class="logo-sub">ภาษาไทยเพื่อการสื่อสาร</div>
+  <!-- Player name card -->
+  <div class="player-card" id="playerCard" onclick="openNameEdit()">
+    <div class="player-avatar" id="playerAvatar">👤</div>
+    <div class="player-info">
+      <div class="player-info-label">ผู้เล่น</div>
+      <div class="player-info-name" id="playerCardName">กดเพื่อใส่ชื่อ</div>
+    </div>
+    <div class="player-edit-hint">✏️ แก้ไข</div>
+  </div>
+  <div class="difficulty-row">
+    <div class="diff-card easy" onclick="selectDiff('easy',this)">
+      <div class="diff-timer">45 วิ</div><div class="diff-name">EASY</div>
+      <div class="diff-desc">5 ชีวิต<br>แต้มปกติ<br>เหมาะมือใหม่</div>
+    </div>
+    <div class="diff-card normal selected" onclick="selectDiff('normal',this)">
+      <div class="diff-timer">25 วิ</div><div class="diff-name">NORMAL</div>
+      <div class="diff-desc">3 ชีวิต<br>แต้มx1.5<br>ท้าทาย</div>
+    </div>
+    <div class="diff-card hard" onclick="selectDiff('hard',this)">
+      <div class="diff-timer">15 วิ</div><div class="diff-name">HARD</div>
+      <div class="diff-desc">2 ชีวิต<br>แต้มx2<br>สำหรับเซียน</div>
+    </div>
+  </div>
+  <button class="btn-start" onclick="promptName()">▶ เริ่มเล่น</button>
+  <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
+    <div style="background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.3);border-radius:10px;padding:8px 18px;font-family:'Kanit',sans-serif;font-size:16px;font-weight:700;color:var(--gold2);">🪙 <span id="menuCoinsDisplay">0</span> เหรียญ</div>
+    <button onclick="openShop(false)" style="background:rgba(245,200,66,0.12);border:1px solid rgba(245,200,66,0.3);color:var(--gold2);border-radius:10px;padding:8px 18px;font-family:'Kanit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;">🛒 ร้านค้า</button>
+    <button onclick="showScoreboard()" style="background:rgba(124,92,252,0.12);border:1px solid rgba(124,92,252,0.3);color:var(--accent2);border-radius:10px;padding:8px 18px;font-family:'Kanit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;">🏆 คะแนนสูงสุด</button>
+  </div>
+  <div class="how-to">
+    <div class="how-item"><span class="how-icon">⚡</span>ตอบเร็ว = โบนัสแต้ม</div>
+    <div class="how-item"><span class="how-icon">🔥</span>คอมโบ = แต้มทวี</div>
+    <div class="how-item"><span class="how-icon">🪙</span>แต้ม → เหรียญ ใช้ซื้อพลัง</div>
+    <div class="how-item"><span class="how-icon">❤️</span>ผิดหมด = game over</div>
+  </div>
+</div>
+
+<!-- ===== GAME ===== -->
+<div id="gameScreen" class="screen">
+  <div class="hud">
+    <button class="btn-home-hud" onclick="confirmHome()">⌂ หน้าหลัก</button>
+    <div class="hud-score"><small>คะแนน</small><span id="hudScore">0</span></div>
+    <div class="hud-combo" id="hudCombo">🔥 COMBO <span class="x" id="comboX">x2</span></div>
+    <div class="hud-lives" id="hudLives"></div>
+    <div class="hud-coins" onclick="openShop(true)" title="เปิดร้าน">🪙 <span id="hudCoins">0</span></div>
+    <div class="hud-level" id="hudLevel">LV.1</div>
+  </div>
+  <div class="timer-wrap"><div class="timer-track"><div class="timer-fill" id="timerFill" style="width:100%"></div></div></div>
+  <div class="powerup-bar" id="powerupBar"></div>
+  <div class="level-announce" id="levelBar">
+    <span class="lv-tag" id="lvTag">LV 1</span>
+    <span id="lvName">ปูพื้นฐาน</span>
+    <span class="lv-pts" id="lvPts">ข้อ 1 / 15</span>
+  </div>
+  <div class="passage-wrap" id="passageWrap"></div>
+  <div class="q-wrap">
+    <div class="q-box" id="qBox">
+      <div class="q-top">
+        <div class="q-num-badge" id="qNumBadge">1</div>
+        <span class="q-tag" id="qTag">-</span>
+        <span class="q-pts-badge" id="qPts">+100</span>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="opts" id="optsArea"></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+      <div class="next-row">
+        <span class="time-bonus-txt" id="timeBonusTxt"></span>
+        <button class="btn-next-q" id="btnNextQ">ถัดไป ›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Level overlay -->
+<div class="level-overlay" id="lvOverlay">
+  <div class="level-popup">
+    <div class="lp-title">🔓 ด่านใหม่!</div>
+    <div class="lp-num" id="lpNum">2</div>
+    <div class="lp-name" id="lpName"></div>
+    <div class="lp-tradeoffs">
+      <div class="lp-card bad">
+        <div class="lp-card-icon">⏱️</div>
+        <div class="lp-card-label" id="lpTimePenalty"></div>
+        <div id="lpTimeDesc"></div>
+      </div>
+      <div class="lp-card good">
+        <div class="lp-card-icon">⭐</div>
+        <div class="lp-card-label" id="lpPointsBonus"></div>
+        <div id="lpPointsDesc"></div>
+      </div>
+    </div>
+    <div class="lp-btns">
+      <button class="btn-skip-lv" onclick="closeLvOverlay()">ข้าม</button>
+      <button class="btn-go" onclick="closeLvOverlay()">รับความท้าทาย! ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shop overlay -->
+<div class="shop-overlay" id="shopOverlay">
+  <div class="shop-popup">
+    <div class="shop-title">🛒 ร้านพลัง</div>
+    <div class="shop-coins-display">🪙 <span id="shopCoinsDisplay">0</span></div>
+    <div class="shop-msg" id="shopMsg"></div>
+    <div class="shop-grid" id="shopGrid">
+    </div>
+    <button class="shop-close" onclick="closeShop()">✕ ปิดร้าน</button>
+  </div>
+</div>
+
+<!-- ===== RESULT ===== -->
+<div id="resultScreen" class="screen">
+  <div class="result-wrap">
+    <div class="result-rank" id="resRank">🏆</div>
+    <div class="result-grade-label" id="resGrade">ยอดเยี่ยม!</div>
+    <div class="result-score-final" id="resFinalScore">0</div>
+    <div class="result-score-sub">คะแนนรวม</div>
+    <div style="background:rgba(245,200,66,0.08);border:1px solid rgba(245,200,66,0.2);border-radius:10px;padding:8px 20px;font-family:'Kanit',sans-serif;font-size:14px;color:var(--gold2);margin-bottom:20px;">🪙 เหรียญสะสมทั้งหมด <span id="resCoins" style="font-size:18px;font-weight:800;">0</span></div>
+    <div class="result-stats">
+      <div class="stat-box"><div class="sn" id="statCorrect">0</div><div class="sl">ถูก</div></div>
+      <div class="stat-box"><div class="sn" id="statCombo">0</div><div class="sl">คอมโบสูงสุด</div></div>
+      <div class="stat-box"><div class="sn" id="statLevel">0</div><div class="sl">ถึงด่าน</div></div>
+    </div>
+    <div class="result-btns">
+      <button class="btn-menu" onclick="goMenu()">☰ เมนู</button>
+      <button class="btn-menu" onclick="showScoreboard(true)" style="color:var(--gold2);border-color:rgba(245,200,66,0.3);">🏆 อันดับ</button>
+      <button class="btn-play-again" onclick="startGame()">▶ เล่นอีกครั้ง</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME OVER ===== -->
+<div id="gameoverScreen" class="screen">
+  <div class="gameover-icon">💀</div>
+  <div class="gameover-title">GAME OVER</div>
+  <div class="gameover-sub">ชีวิตหมดแล้ว...</div>
+  <div class="gameover-score" id="goScore">0</div>
+  <div class="gameover-score-sub">คะแนนที่ได้</div>
+  <div class="gameover-score-sub" id="goProgress" style="color:var(--text2);font-size:14px;margin-top:-20px;margin-bottom:12px"></div>
+  <div style="background:rgba(245,200,66,0.08);border:1px solid rgba(245,200,66,0.2);border-radius:10px;padding:10px 24px;font-family:'Kanit',sans-serif;font-size:15px;color:var(--gold2);margin-bottom:24px;">🪙 เหรียญสะสม <span id="goCoins" style="font-size:20px;font-weight:800;">0</span> (ยังคงอยู่!)</div>
+  <div class="result-btns">
+    <button class="btn-menu" onclick="goMenu()">☰ เมนู</button>
+    <button class="btn-menu" onclick="showScoreboard(true)" style="color:var(--gold2);border-color:rgba(245,200,66,0.3);">🏆 อันดับ</button>
+    <button class="btn-play-again" onclick="startGame()">▶ ลองใหม่</button>
+  </div>
+</div>
+
+<!-- ===== SCOREBOARD ===== -->
+<div id="scoreboardScreen" class="screen">
+  <div class="sb-wrap">
+    <div class="sb-title">🏆 ตารางคะแนนสูงสุด</div>
+    <div class="sb-sub">อันดับผู้เล่นทุกระดับ</div>
+    <div class="sb-tabs">
+      <button class="sb-tab active" onclick="filterSB('all',this)">ทั้งหมด</button>
+      <button class="sb-tab" onclick="filterSB('easy',this)">EASY</button>
+      <button class="sb-tab" onclick="filterSB('normal',this)">NORMAL</button>
+      <button class="sb-tab" onclick="filterSB('hard',this)">HARD</button>
+    </div>
+    <div class="sb-list" id="sbList"></div>
+    <div class="sb-btns">
+      <button class="btn-menu" onclick="goMenu()">☰ กลับหน้าหลัก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Name entry overlay -->
+<div class="name-overlay" id="nameOverlay">
+  <div class="name-popup">
+    <h2>ยินดีต้อนรับ! 👋</h2>
+    <p>กรุณาใส่ชื่อผู้เล่นของคุณก่อนเริ่มเกม<br><span style="font-size:12px;color:var(--text3)">(ชื่อจะแสดงในตารางคะแนน)</span></p>
+    <input class="name-input" id="nameInput" type="text" maxlength="20" placeholder="ชื่อผู้เล่น..." />
+    <button class="btn-save-name" onclick="saveName()">✓ บันทึกและเริ่มเล่น</button>
+  </div>
+</div>
+
+<!-- Confirm home overlay -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-popup">
+    <div class="confirm-title">กลับหน้าหลัก?</div>
+    <div class="confirm-sub">คะแนนในรอบนี้จะไม่ถูกบันทึก<br>คุณต้องการออกจากเกมหรือไม่?</div>
+    <div class="confirm-btns">
+      <button class="btn-confirm-no" onclick="closeConfirm()">ยกเลิก</button>
+      <button class="btn-confirm-yes" onclick="doGoMenu()">ออกเกม</button>
+    </div>
+  </div>
+</div>
+
+
+  <script src="script.js"></script>
+</body>
+</html>
